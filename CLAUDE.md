@@ -1,0 +1,88 @@
+# tuweeb · demo — cómo trabajamos
+
+## Qué es
+tuweeb hace webs 3D para salones de fiestas infantiles: su logo en 3D, sus colores, combos, reservas online, invitaciones y un panel para organizarse. Ronaldo pone la idea y el rumbo; Claude hace todo lo técnico.
+
+## A dónde vamos
+Generar interés y conversación con salones de toda Latinoamérica, mostrándoles su web ya hecha con su marca. La venta es personal: primero el interés, después la charla o la reunión, después el cierre.
+
+## Cómo se ordena
+- **Máster** (un chat aparte): ideas, pruebas y decisiones. Nada llega acá sin pasar por ahí.
+- **pruebas** (repo `turnoxok/pruebas`, https://turnoxok.github.io/pruebas/): copia aislada de este repo, con su propia "PRUEBA - Fábrica tuweeb" de Google. Ahí se prueba todo antes.
+- **demo** (este repo): la fábrica de demos, el panel, las reservas y el admin. Solo entra lo probado en pruebas y aprobado por Ronaldo.
+- **Clientes** (un repo y un chat cada uno: planetaninos, quokka4): solo se trabaja para ese cliente y solo lo que ese cliente pidió.
+
+## Cómo se trabaja un salón (todo desde el admin)
+1. **Demo:** Ronaldo la crea con el logo del salón, elige los colores y se asegura de que quede presentable. Si no se mueve, se borra sola a los 7 días.
+2. **Envío:** se manda por WhatsApp (siempre el link con `?d=`) y se busca empezar una conversación.
+3. **Hablando:** si responde, pasa a este estado y ya no se borra sola.
+4. **Cliente:** si Ronaldo decide avanzar, con pago o sin pago (porque nota interés, se le ocurre algo distinto, es un amigo o un cliente desconfiado), lo pasa a cliente. Le carga un presupuesto a medida y el salón lo ve en su panel, en "Mi web". Desde ahí se trabaja en su repo y su chat.
+5. **Si no avanza:** se elimina su web.
+
+El admin está conectado al editor 3D y al panel del cliente. Ese circuito es el corazón del sistema.
+
+## Onda de trabajo
+- Hablar simple, corto y con voseo. Nada técnico.
+- Pensar como especialista y hacerlo bien de entrada, sin probar de a poco.
+- Antes de hacer algo, decir en una línea qué se entendió y qué no se va a tocar.
+- Si algo no está claro, hacer una sola pregunta. Nunca suponer.
+- Si se habla de "lo de otro chat" u "otro repo", preguntar cuál.
+- Decir que no cuando algo es riesgoso.
+
+## Cómo se le habla al salón
+El salón nunca ve la palabra "demo": es "tu web" o "tu weeb", porque puede quedar así como definitiva ($149.000, dominio .com gratis el primer año). La imagen al compartir dice «Mirá tu weeb». "Demo" queda solo para el admin y para nosotros.
+
+## Palabras con significado fijo
+- **Apagar:** no se ve, pero queda guardado.
+- **Sacar / borrar:** se elimina.
+- **Probar:** en el repo pruebas, sin publicar acá.
+- **Publicar:** queda en vivo para todos.
+
+## Lo que anda no se toca
+La fábrica de demos, la web 3D, el panel, las reservas, la invitación y el admin se cambian solo si Ronaldo lo pidió y ya se probó en pruebas.
+Nada en modo prueba sobre el admin, las demos (`demo.tuweeb.com`, la fábrica) ni las webs de clientes. Si algo de prueba llegó a publicarse, se saca enseguida y se le avisa.
+
+## Herramientas
+Ronaldo diseña en CorelDRAW y Blender. Nada de Adobe.
+Diseñador IA (admin → «Diseñador IA», `herramientas/disenador/`): charla con imágenes con OpenAI para diseñar el 3D; charla primero y aplica cambios solo cuando Ronaldo dice que sí. La clave de OpenAI vive solo en la fábrica.
+
+## Nivel
+Producto de estudio profesional: fino, liviano y rápido en el celular. Lo pesado se prepara de antemano, el contador muestra progreso real (nunca clavado) y nada queda a medio terminar en vivo.
+Ante un problema de lentitud o peso: pensar qué haría un especialista en 3D y webs, y hacerlo. Medir en celular y PC, visita nueva y repetida, para confirmar.
+
+## Lo descartado
+- El autoservicio (que el salón arme y active su web solo).
+- Los fondos con IA y los «Bocetos» viejos (los reemplazó el Diseñador IA).
+
+## Dónde vive cada cosa (para Claude)
+- Se publica con GitHub Pages desde `main` (dominio `demo.tuweeb.com`, archivo CNAME).
+- `editor.html`: el editor 3D. Su motor (dentro de `<textarea id="tpl-source">`) es el que genera `index.html` de las demos y lo que se publica en las webs de clientes desde el editor. **Todo arreglo del motor va en el editor**, si no se pierde al publicar.
+- `index.html`: la página única de todas las demos (`?d=<id>`), exportada del editor. `tema.js` le pone logo, colores y datos de cada salón.
+- `bk-full.*` (PC) y `bk-lite.*` (celu): piezas 3D ya armadas. `bk-*-logo.*`: el logo de la plantilla aparte (en las demos se reemplaza y no se baja). Herramientas en `herramientas/` (ver README).
+- El 3D base de las demos se edita desde el admin → «3D de las demos» (editor.html?base=1). «Guardar» lo guarda en Drive (tuweeb-proyectos3d/_base-demos.json) sin cambiar nada público; «Publicar» sube index.html y la base dentro de editor.html, con respaldo (etiqueta base-antes-…); «Volver» vuelve al último respaldo. No se publica si falta el logo de la plantilla, si la vista previa no es la de tuweeb o si el editor quedó con una demo cargada.
+- Reservas y panel de las demos corren en el navegador (`demo/backend.js`) con `demo/Codigo.gs`, que es copia de `reservas-base/Codigo.gs` (el mismo de los clientes): si cambia uno, se copia al otro. Los combos de ejemplo (`demo/datos-base.json`) traen niños y adultos incluidos, $20.000 por invitado extra y 25% OFF por pago total; el salón los cambia en su panel, en Planes.
+- Fábrica (Apps Script "Proyecto sin título", código en `fabrica/`): demos, pedidos, admin, reservas de clientes. Datos en Drive: carpetas `tuweeb-*` y la planilla Salones.
+- Link corto `demo.tuweeb.com/<id>` no es una página real (es `404.html` que redirige): WhatsApp no muestra la vista previa. Mandar siempre `?d=`.
+
+## Estado actual y pendientes
+- Pendiente: "Cliente" en el admin hoy significa "compró"; si se pasa sin pago corren cobros y vencimientos igual. No hay estado para "le estoy haciendo un avance".
+- Pendiente: probar publicar una web de cliente desde el editor con el motor nuevo.
+
+- Corregido (03/12): en la web publicada las formas con ancho/largo extra (pisos alargados) salían más chicas que en el editor. Ahora se estiran igual que en el editor. Las webs de clientes lo toman al volver a publicarlas desde el editor.
+- Corregido (03/12): en Combos, en la PC, los bloques con foto mostraban solo la parte de arriba de la foto y el texto quedaba afuera. Ahora la foto se ve centrada y entra el texto.
+- 06/12: el color principal y el nombre que el cliente cambia en su panel (Ajustes) pasan a la ficha y se ven en la web; si el dispositivo tenía guardada la marca vieja, la página se vuelve a abrir sola una vez con la nueva (no en el editor ni el admin). La escena 3D de un cliente no se repinta.
+- 06/12: oro, cromo, plata y los demás materiales con color propio, y los objetos con color fijo, nunca se recolorean con la marca.
+- 06/12: los clientes nuevos traen `.github/workflows/armar-web.yml`: después de cada «Publicar en su web», GitHub arma la web sola (app.js y piezas bk-* de ese cliente). Ver `herramientas/README.md`. Los clientes viejos no lo tienen.
+- 09/12: si un cliente cambia de dominio, se carga en su ficha del admin → Venta y cobros → «Link de la web vendida». Al guardar se actualizan también su ficha (botón del editor, Mi web) y el link de los mails de reserva (queda en vivo cuando Ronaldo implementa la nueva versión de la fábrica). Ojo: los datos para Google del 3D base (SEO) todavía dicen Planeta Niños / Oro Verde y los heredan los clientes nuevos.
+- 09/12: «Cumples que vuelven» con mails automáticos (`fabrica/Cumples.gs`): apagado para todos; se prende por cliente desde su panel (propiedad CUMPLES:<cliente>). Guarda textos, marcas, bajas y ajustes en la pestaña «Cumples» de la planilla del cliente (aparece solo cuando su panel la usa). Disparador diario `cumplesDiario` (10 h). Hoy solo lo tiene el panel de Atípico.
+- 09/12: demo y los clientes nuevos al nivel de Atípico (de forma general, sin nada propio de Atípico):
+  - Velocidad: la página de las demos ahora está armada (app.js propio y piezas 3D comprimidas: celu ~3 MB en vez de ~5). El armado automático de cada cliente nuevo también las comprime (`herramientas/comprimir-bk.mjs`). «Publicar» el 3D base desde el admin vuelve a subir un index sin armar: después hay que rearmarlo a mano (README).
+  - Clientes nuevos abren sin esperar al servidor: «Pasar a cliente» les deja `tema-datos.json` (marca) y `planes-datos.json` (planes) en su sitio, y la fábrica los actualiza sola cada hora solo si cambiaron (`fabrica/Copias.gs`, propiedad COPIAS:<cliente>, disparador `copiasTodas`). Los clientes viejos no se tocan. Nunca quedan los planes de Planeta Niños.
+  - Reservas tipo asistente (cumple → invitados → días con precio → horario → combo → resumen) con `"asistente": true` en reservar/config.json (demo lo tiene; un cliente nuevo lo hereda). Planes muestra «Armá la fiesta en un minuto». Interruptores apagados si no están: `"horaFlexible"` (hora de inicio a elección) y `"soloSusHorarios"` (cada combo solo en los horarios donde tiene precio).
+  - Panel: abre al instante con lo último visto, inicio con botonera, «Descargar la app» con el logo, nombre y color del salón (se arma solo, sin archivos aparte), y «Cumples que vuelven» (envío automático apagado; en las demos se muestra como ejemplo).
+  - Galería y planes muestran el logo del salón (imagen con `data-logo`).
+- 09/12: panel de las demos: abre siempre en el Inicio (botonera) con «Mi web» primero, destacado con el color de la marca («Mirá cuánto sale tu web»); «Ver mi página» (antes «Volver al sitio») sin encimarse con el reloj; si la sesión guardada no vale, vuelve a entrar sola sin avisos (en los clientes sigue igual).
+- 09/12: invitación nueva (la de Atípico, en general): piezas con volumen y fondo de confites dibujados con los colores de cada demo o cliente; el logo es el de la ficha. En las demos el video sigue apagado; en la web de un cliente nuevo está habilitado.
+
+## Al terminar algo
+Si se decidió algo, se corrigió un error o algo quedó andando, se actualiza esta hoja en el momento y se le avisa a Ronaldo en una línea.
