@@ -175,7 +175,7 @@ function aplicar(){
   if(!col){T.delta=0;return}
   var ref=toHsl(REF),refA=toHsl('b1c74d'),b=toHsl(col),b2=col2?toHsl(col2):b,gris=b[1]<.12,
       /* tono de los fondos oscuros: rojos, naranjas, amarillos y rosas oscuros se ven bordó, marrón u oliva (feo en un salón infantil). Si la marca es de esos tonos, los fondos usan otro color de la paleta; si no hay, un violeta profundo. Los botones y destacados siguen con los colores de la marca */
-      sucio=function(h){return h<=70||h>=325},
+      sucio=function(h){return false},   /* Merlin: su paleta es dorado, rosa bebé y violeta; los fondos oscuros van en dorado oscuro (como la invitación) */
       bgb=(function(){if(gris||!sucio(b[0]))return b;var alt=[c.color2,c.color3,c.color4].map(limpio).filter(Boolean).map(toHsl).filter(function(x){return x[1]>=.2&&!sucio(x[0])})[0];return alt||[228,.3,.4]})(),
       dH=gris?0:bgb[0]-ref[0],
       ratio=gris?.06:Math.min(1.25,Math.max(.25,bgb[1]/ref[1])),ratioA=b2[1]<.12?.06:Math.min(1.4,Math.max(.3,b2[1]/refA[1]));
@@ -187,6 +187,9 @@ function aplicar(){
   var st=R.style;
   /* fondos y tonos oscuros: el tono de la marca; destacados claros: el color de la marca (o el segundo color si lo hay) */
   mapa=function(x){var ac=x[2]>=.5;return ac?[b2[0],Math.min(1,x[1]*ratioA),x[2]]:[((x[0]+dH)%360+360)%360,Math.min(1,Math.max(x[1]*ratio,gris?0:bgb[1]*.5*(1-x[2]))),x[2]]};
+  /* Merlin: paleta fija. Fondos y tonos oscuros → dorado oscuro; destacados y tonos claros → rosa bebé (el violeta va en tarjetas, brillos y el 3D) */
+  mapa=function(x){return x[2]>=.5?[312,Math.min(.62,Math.max(.4,x[1]*.75)),Math.max(.8,x[2])]:[44,Math.min(.5,Math.max(.32,x[1]*.7)),Math.max(.06,x[2]*.7)]};
+  if(!document.getElementById('merlin-fondo')){var mf=document.createElement('style');mf.id='merlin-fondo';mf.textContent='html{background:#221c0d}body{background-image:radial-gradient(75vmax 75vmax at -15% 110%,rgba(217,180,226,.17),transparent 62%),radial-gradient(60vmax 60vmax at 115% -10%,rgba(244,204,238,.13),transparent 60%)!important;background-attachment:fixed!important}';(document.head||document.documentElement).appendChild(mf)}
   ORIG.forEach(function(h){var n=toHex.apply(0,mapa(toHsl(h)));st.setProperty('--t-'+h,'#'+n);st.setProperty('--t-'+h+'-rgb',rgb(n).join(','))});
   var m=document.querySelector('meta[name=theme-color]');m&&m.setAttribute('content','#'+toHex(ref[0]+dH,Math.min(1,ref[1]*ratio),ref[2]));  /* tarjetas que se apilan: cada una con un color de la marca, siempre lo bastante oscuro para que el texto blanco se lea (contraste mínimo 6) */
   (function(){function lum(hex){var q=rgb(hex).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*q[0]+.7152*q[1]+.0722*q[2]}

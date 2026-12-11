@@ -502,12 +502,12 @@
   function rgbHsl(c) { var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, h = 0, l = (M + m) / 2, s2 = d ? d / (1 - Math.abs(2 * l - 1)) : 0; if (d) h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s2, l]; }
   function hslHex(h, s2, l) { h = ((h % 360) + 360) % 360 / 360; var q = l < .5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q, f = function (t) { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return '#' + [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(function (v) { var n = Math.round(v * 255); return (n < 16 ? '0' : '') + n.toString(16); }).join(''); }
   /* cada color de la marca, en una versión con cuerpo para las piezas (ni muy claro ni muy oscuro) y su canto más oscuro */
-  function pieza(hsl) { var s2 = hsl[1] < .12 ? hsl[1] : Math.max(.5, hsl[1]), l = Math.min(.56, Math.max(.36, hsl[2])); return [hslHex(hsl[0], s2, l), hslHex(hsl[0], s2, l * .72)]; }
+  function pieza(hsl) { var s2 = hsl[1] < .12 ? hsl[1] : Math.max(.45, hsl[1]), l = Math.min(.7, Math.max(.36, hsl[2]));   /* Merlin: tonos pastel (rosa bebé y violeta suave) */ return [hslHex(hsl[0], s2, l), hslHex(hsl[0], s2, l * .72)]; }
   function paleta() {
     var T = window.TEMA || {}, L = [T.color, T.color2, T.color3, T.color4].map(hexRgb).filter(Boolean).map(rgbHsl);
     if (!L.length) L = [rgbHsl([230, 105, 55])];
     var vivos = L.filter(function (x) { return x[1] >= .12; }); if (!vivos.length) vivos = L;
-    while (vivos.length < 4) { var b = vivos[0], k = vivos.length; vivos.push([b[0] + [0, 150, 210, 60][k], Math.max(.55, b[1]), .5]); }
+    var n0 = vivos.length; while (vivos.length < 4) vivos.push(vivos[(vivos.length - n0 + 1) % n0]);   /* Merlin: sin inventar colores nuevos, repite los de su paleta */
     var a = pieza(vivos[0]), b2 = pieza(vivos[1]), c3 = pieza(vivos[2]), d4 = pieza(vivos[3]);
     RO = a[0]; ROd = a[1]; MA = b2[0]; MAd = b2[1]; TE = c3[0]; TEd = c3[1]; NA = d4[0]; NAd = d4[1];
     var h0 = vivos[0][0], r = document.documentElement.style, rgb = function (x) { return hexRgb(x).join(','); }, li = hslHex(h0, .75, .84);
